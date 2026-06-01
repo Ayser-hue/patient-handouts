@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0c3b38">
+<title>مولّد نشرات تثقيف المرضى · Patient Handout Generator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --teal-900:#0c3b38; --teal-700:#115e59; --teal-600:#0f766e; --teal-100:#d3e9e6;
+    --amber:#c9852b; --paper:#fff; --bg:#eef1ee; --ink:#1d2b29; --muted:#5c6f6c;
+    --line:#dfe6e3; --danger:#b3402f; --danger-soft:#f7e4df; --radius:14px;
+    --shadow:0 10px 40px rgba(12,59,56,.10);
+    font-family:'Tajawal',system-ui,sans-serif;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    background-image:radial-gradient(circle at 1px 1px, rgba(17,94,89,.05) 1px, transparent 0);
+    background-size:22px 22px;-webkit-font-smoothing:antialiased;}
+  h1,h2,h3,h4{font-family:'Cairo',sans-serif;margin:0;}
+
+  .layout{display:grid;grid-template-columns:380px 1fr;min-height:100vh;}
+  @media (max-width:900px){.layout{grid-template-columns:1fr;}}
+
+  .panel{background:#0c3b38;color:#eaf3f1;padding:20px 20px 60px;position:relative;
+    background-image:linear-gradient(160deg,#0c3b38,#0f4a46);overflow-y:auto;max-height:100vh;}
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px;}
+  .brand{display:flex;align-items:center;gap:12px;}
+  .brand .dot{width:38px;height:38px;border-radius:11px;background:linear-gradient(135deg,var(--amber),#e0a44e);
+    display:grid;place-items:center;font-family:'Cairo';font-weight:800;color:#3a2408;font-size:20px;flex:none;}
+  .brand h1{font-size:18px;font-weight:800;letter-spacing:-.3px;}
+  .brand p{margin:0;font-size:11.5px;color:#9fc4bf;}
+  .lang-btn{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);color:#eaf3f1;
+    border-radius:20px;padding:7px 14px;font-family:'Cairo';font-weight:700;font-size:13px;cursor:pointer;flex:none;
+    transition:background .15s;}
+  .lang-btn:hover{background:rgba(255,255,255,.18);}
+
+  .group{margin-top:20px;}
+  .group > .label{font-size:12px;font-weight:700;color:#8fb7b2;letter-spacing:.4px;text-transform:uppercase;
+    margin-bottom:10px;display:flex;align-items:center;gap:7px;}
+  .group > .label .num{background:rgba(201,133,43,.22);color:#f0c98a;width:20px;height:20px;border-radius:6px;
+    display:grid;place-items:center;font-size:11px;font-family:'Cairo';font-weight:700;}
+
+  label.fld{display:block;margin-bottom:11px;}
+  label.fld > span{display:block;font-size:12.5px;color:#bcd6d2;margin-bottom:5px;}
+  input,select,textarea{width:100%;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);
+    color:#fff;border-radius:9px;padding:10px 12px;font-family:'Tajawal';font-size:14px;outline:none;
+    transition:border-color .15s,background .15s;}
+  input::placeholder,textarea::placeholder{color:#7fa39e;}
+  input:focus,select:focus,textarea:focus{border-color:var(--amber);background:rgba(255,255,255,.1);}
+  select option{color:#10302d;}
+  textarea{resize:vertical;line-height:1.7;min-height:74px;}
+  .hint{font-size:11px;color:#7fa39e;margin:-4px 0 8px;}
+  #phoneNum{direction:ltr;text-align:start;}
+
+  .logo-row{display:flex;gap:10px;align-items:center;margin-bottom:11px;}
+  .logo-prev{width:46px;height:46px;border-radius:10px;background:rgba(255,255,255,.08);
+    border:1px dashed rgba(255,255,255,.25);display:grid;place-items:center;overflow:hidden;flex:none;}
+  .logo-prev img{width:100%;height:100%;object-fit:contain;}
+  .logo-prev span{font-size:18px;color:#7fa39e;}
+  .file-btn{flex:1;}
+  .file-btn input[type=file]{display:none;}
+  .file-btn .b{display:block;text-align:center;border:1px solid rgba(255,255,255,.2);border-radius:9px;
+    padding:10px;font-size:13px;cursor:pointer;color:#cfe6e2;background:rgba(255,255,255,.04);}
+
+  .actions{display:flex;flex-direction:column;gap:9px;margin-top:24px;}
+  .btn{border:none;border-radius:10px;padding:13px;font-family:'Cairo';font-weight:700;font-size:14px;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;gap:8px;transition:transform .08s,filter .15s;}
+  .btn:active{transform:translateY(1px);}
+  .btn.primary{background:linear-gradient(135deg,var(--amber),#dd9c45);color:#3a2408;}
+  .btn.primary:hover{filter:brightness(1.05);}
+  .btn.ghost{background:rgba(255,255,255,.07);color:#eaf3f1;border:1px solid rgba(255,255,255,.16);}
+  .btn.ghost:hover{background:rgba(255,255,255,.12);}
+  .btn.add{background:transparent;color:#9fc4bf;border:1px dashed rgba(255,255,255,.22);font-size:13px;}
+
+  .stage{padding:34px 30px;overflow-y:auto;max-height:100vh;display:flex;justify-content:center;}
+  .sheet-wrap{width:100%;max-width:720px;}
+  .sheet-meta{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;color:var(--muted);font-size:12.5px;gap:10px;}
+
+  .sheet{background:var(--paper);border-radius:6px;box-shadow:var(--shadow);padding:0 0 30px;overflow:hidden;border:1px solid var(--line);}
+  .sheet-head{background:linear-gradient(135deg,var(--teal-700),var(--teal-600));color:#fff;padding:22px 30px;display:flex;align-items:center;gap:16px;}
+  .sheet-head .clogo{width:54px;height:54px;border-radius:12px;background:rgba(255,255,255,.15);display:grid;place-items:center;overflow:hidden;flex:none;}
+  .sheet-head .clogo img{width:100%;height:100%;object-fit:contain;}
+  .sheet-head .clogo span{font-family:'Cairo';font-weight:800;font-size:22px;color:#fff;}
+  .sheet-head .cinfo h2{font-size:20px;font-weight:800;}
+  .sheet-head .cinfo p{margin:3px 0 0;font-size:13px;color:#cdebe7;}
+
+  .sheet-title{padding:22px 30px 4px;}
+  .sheet-title .kicker{font-size:12px;font-weight:700;color:var(--amber);letter-spacing:1px;}
+  .sheet-title h1{font-size:27px;font-weight:800;color:var(--teal-900);margin-top:4px;line-height:1.3;}
+
+  .sec{padding:14px 30px 0;}
+  .sec h3{font-size:16px;font-weight:700;color:var(--teal-700);display:flex;align-items:center;gap:9px;margin-bottom:9px;}
+  .sec h3 .ic{width:26px;height:26px;border-radius:8px;background:var(--teal-100);color:var(--teal-700);display:grid;place-items:center;font-size:15px;flex:none;}
+  .sec p{margin:0;line-height:1.85;color:#2c3e3b;font-size:14.5px;}
+  .sec ul{margin:0;padding:0;list-style:none;}
+  .sec ul li{position:relative;padding:5px 26px 5px 0;line-height:1.7;font-size:14.5px;color:#2c3e3b;}
+  .sec ul li::before{content:"";position:absolute;right:6px;top:13px;width:7px;height:7px;border-radius:50%;background:var(--teal-600);}
+  .sec.danger h3{color:var(--danger);} .sec.danger h3 .ic{background:var(--danger-soft);color:var(--danger);}
+  .sec.danger{background:var(--danger-soft);margin:14px 18px 0;border-radius:12px;padding:14px 22px 16px;}
+  .sec.danger ul li::before{background:var(--danger);}
+
+  /* LTR overrides */
+  [dir="ltr"] .sec ul li{padding:5px 0 5px 26px;}
+  [dir="ltr"] .sec ul li::before{left:6px;right:auto;}
+
+  .sheet-foot{margin:22px 30px 0;padding-top:14px;border-top:1px dashed var(--line);display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:12px;color:var(--muted);}
+  .disclaimer{margin:16px 30px 0;font-size:11.5px;color:#8a9c99;line-height:1.6;background:#f6f8f7;border-radius:9px;padding:10px 14px;}
+
+  .toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--teal-900);color:#fff;
+    padding:12px 22px;border-radius:30px;font-size:14px;font-family:'Cairo';font-weight:600;box-shadow:var(--shadow);
+    opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:50;}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+  /* ===== Screens ===== */
+  .screen{min-height:100vh;}
+  .hidden{display:none !important;}
+
+  /* ===== Auth & Pricing shared ===== */
+  .gate{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;
+    background:linear-gradient(160deg,#0c3b38,#0f4a46);}
+  .gate-card{background:var(--paper);border-radius:18px;box-shadow:0 24px 70px rgba(0,0,0,.3);
+    width:100%;max-width:430px;padding:30px 28px;}
+  .gate-card.wide{max-width:1000px;}
+  .gate-brand{display:flex;align-items:center;gap:12px;justify-content:center;margin-bottom:6px;}
+  .gate-brand .dot{width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,var(--amber),#e0a44e);
+    display:grid;place-items:center;font-family:'Cairo';font-weight:800;color:#3a2408;font-size:22px;}
+  .gate-brand h1{font-size:21px;font-weight:800;color:var(--teal-900);}
+  .gate-sub{text-align:center;color:var(--muted);font-size:13.5px;margin:0 0 22px;}
+  .gate-top{display:flex;justify-content:flex-end;margin-bottom:4px;}
+  .gate .lang-btn{background:var(--teal-100);border:none;color:var(--teal-700);}
+  .tabs{display:flex;background:#eef2f1;border-radius:11px;padding:4px;margin-bottom:18px;}
+  .tabs button{flex:1;border:none;background:transparent;padding:10px;border-radius:8px;font-family:'Cairo';
+    font-weight:700;font-size:14px;color:var(--muted);cursor:pointer;}
+  .tabs button.on{background:#fff;color:var(--teal-700);box-shadow:0 2px 8px rgba(0,0,0,.08);}
+  .gate label{display:block;margin-bottom:13px;}
+  .gate label span{display:block;font-size:12.5px;color:var(--teal-900);font-weight:600;margin-bottom:5px;}
+  .gate input{background:#f5f8f7;border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:12px;}
+  .gate input:focus{border-color:var(--teal-600);background:#fff;}
+  .gate .btn.primary{background:linear-gradient(135deg,var(--teal-700),var(--teal-600));color:#fff;width:100%;margin-top:6px;}
+  .gate .err{color:var(--danger);font-size:13px;min-height:18px;margin:6px 0 0;text-align:center;}
+  .gate-foot{text-align:center;font-size:11.5px;color:#9bb0ac;margin-top:16px;line-height:1.6;}
+
+  /* pricing */
+  .plans{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:8px 0 4px;}
+  @media (max-width:760px){.plans{grid-template-columns:1fr;}}
+  .plan{border:1.5px solid var(--line);border-radius:16px;padding:22px 20px;display:flex;flex-direction:column;position:relative;}
+  .plan.feat{border-color:var(--teal-600);box-shadow:0 10px 30px rgba(15,118,110,.15);}
+  .plan .tag{position:absolute;top:-11px;inset-inline-start:20px;background:var(--teal-600);color:#fff;font-family:'Cairo';
+    font-weight:700;font-size:11px;padding:3px 11px;border-radius:20px;}
+  .plan h3{font-size:18px;color:var(--teal-900);}
+  .plan .price{font-family:'Cairo';font-weight:800;color:var(--teal-700);font-size:32px;margin:8px 0 2px;}
+  .plan .price small{font-size:14px;color:var(--muted);font-weight:500;}
+  .plan .per{font-size:12px;color:var(--muted);margin-bottom:14px;}
+  .plan ul{list-style:none;padding:0;margin:0 0 18px;flex:1;}
+  .plan ul li{font-size:13.5px;color:#3c4f4c;padding:6px 22px 6px 0;position:relative;line-height:1.5;}
+  .plan ul li::before{content:"✓";position:absolute;inset-inline-start:0;color:var(--teal-600);font-weight:800;}
+  [dir="ltr"] .plan ul li{padding:6px 0 6px 22px;}
+  .plan .btn{width:100%;}
+  .plan .btn.sel{background:linear-gradient(135deg,var(--teal-700),var(--teal-600));color:#fff;}
+  .plan .btn.alt{background:#eef2f1;color:var(--teal-700);}
+  .bill-toggle{display:flex;justify-content:center;gap:8px;align-items:center;margin:14px 0 20px;font-size:13px;color:var(--muted);}
+  .bill-toggle .sw{width:46px;height:25px;border-radius:20px;background:var(--teal-600);position:relative;cursor:pointer;border:none;}
+  .bill-toggle .sw::after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:19px;height:19px;border-radius:50%;background:#fff;transition:inset-inline-start .18s;}
+  .bill-toggle.annual .sw::after{inset-inline-start:24px;}
+  .bill-toggle b{color:var(--teal-900);}
+
+  /* account chip */
+  .acct{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:11px;padding:10px 12px;margin-top:10px;}
+  .acct .em{font-size:12.5px;color:#cfe6e2;word-break:break-all;}
+  .acct .pl{display:inline-block;margin-top:5px;font-family:'Cairo';font-weight:700;font-size:11px;color:#3a2408;
+    background:linear-gradient(135deg,var(--amber),#e0a44e);padding:2px 9px;border-radius:20px;}
+  .acct .row{display:flex;gap:8px;margin-top:9px;}
+  .acct .row button{flex:1;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);color:#eaf3f1;
+    border-radius:8px;padding:7px;font-size:12px;font-family:'Cairo';cursor:pointer;}
+  .acct .row button:hover{background:rgba(255,255,255,.14);}
+  .trial-banner{background:linear-gradient(135deg,var(--amber),#e0a44e);color:#3a2408;font-family:'Cairo';font-weight:700;
+    font-size:13px;text-align:center;padding:9px;border-radius:10px;margin-top:12px;cursor:pointer;}
+  .trial-banner.expired{background:var(--danger);color:#fff;}
+
+  /* mobile nav */
+  .mnav{display:none;}
+  @media (max-width:900px){
+    .stage{padding-bottom:80px;}
+    .mnav{display:flex;position:fixed;bottom:0;left:0;right:0;background:#0c3b38;border-top:1px solid rgba(255,255,255,.12);
+      padding:8px 10px calc(8px + env(safe-area-inset-bottom));z-index:40;gap:8px;}
+    .mnav button{flex:1;background:transparent;border:none;color:#9fc4bf;font-family:'Cairo';font-weight:700;font-size:14px;
+      padding:9px;border-radius:10px;cursor:pointer;}
+    .mnav button.on{background:rgba(255,255,255,.1);color:#fff;}
+    body[data-view="edit"] .stage{display:none;}
+    body[data-view="preview"] .panel{display:none;}
+    .panel{max-height:none;}
+    .stage{max-height:none;}
+  }
+
+  @media print{
+    .mnav{display:none !important;}
+    @page{size:A4;margin:14mm;}
+    body{background:#fff;background-image:none;}
+    .layout{display:block;}
+    .panel,.sheet-meta{display:none !important;}
+    .stage{padding:0;max-height:none;overflow:visible;display:block;}
+    .sheet-wrap{max-width:none;}
+    .sheet{box-shadow:none;border:none;border-radius:0;}
+    .sec.danger,.sheet-head{-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+  }
+</style>
+</head>
+<body>
+
+<!-- ===== شاشة تسجيل الدخول ===== -->
+<div id="authScreen" class="screen gate">
+  <div class="gate-card">
+    <div class="gate-top"><button class="lang-btn" id="langBtnAuth">English</button></div>
+    <div class="gate-brand"><div class="dot">ن</div><h1 data-i18n="app_title">مولّد نشرات المرضى</h1></div>
+    <p class="gate-sub" data-i18n="auth_sub">سجّل دخول عيادتك للوصول إلى لوحة النشرات</p>
+    <div class="tabs">
+      <button id="tabLogin" class="on" data-i18n="tab_login">تسجيل الدخول</button>
+      <button id="tabSignup" data-i18n="tab_signup">حساب جديد</button>
+    </div>
+    <div id="signupOnly" class="hidden">
+      <label><span data-i18n="f_clinic">اسم العيادة / المركز</span><input id="auClinic" data-i18n-ph="ph_clinic"></label>
+    </div>
+    <label><span data-i18n="f_email">البريد الإلكتروني</span><input id="auEmail" type="email" dir="ltr" placeholder="name@clinic.com"></label>
+    <label><span data-i18n="f_password">كلمة المرور</span><input id="auPass" type="password" dir="ltr" placeholder="••••••••"></label>
+    <p class="err" id="auErr"></p>
+    <button class="btn primary" id="auSubmit" data-i18n="btn_login">تسجيل الدخول</button>
+    <p class="gate-foot" data-i18n="demo_note">نسخة عرض تجريبية — لا يتم تحصيل مبالغ فعلية. تُحفظ البيانات على هذا الجهاز فقط.</p>
+  </div>
+</div>
+
+<!-- ===== شاشة الاشتراك ===== -->
+<div id="pricingScreen" class="screen gate hidden">
+  <div class="gate-card wide">
+    <div class="gate-top"><button class="lang-btn" id="langBtnPrice">English</button></div>
+    <div class="gate-brand"><div class="dot">ن</div><h1 data-i18n="pricing_title">اختر خطة عيادتك</h1></div>
+    <p class="gate-sub" data-i18n="pricing_sub">ابدأ بتجربة مجانية 14 يوماً — بلا بطاقة. ألغِ في أي وقت.</p>
+    <div class="bill-toggle" id="billToggle">
+      <b data-i18n="bill_monthly">شهري</b><button class="sw"></button><b data-i18n="bill_annual">سنوي (وفّر ~17%)</b>
+    </div>
+    <div class="plans">
+      <div class="plan">
+        <h3 data-i18n="plan_trial_n">تجربة مجانية</h3>
+        <div class="price" data-i18n="plan_trial_p">14 يوماً</div>
+        <div class="per" data-i18n="plan_trial_per">وصول كامل لكل المزايا</div>
+        <ul><li data-i18n="feat_all">كل التخصصات والحالات</li><li data-i18n="feat_brand">شعار العيادة على النشرات</li><li data-i18n="feat_pdf">طباعة PDF ونسخ واتساب</li></ul>
+        <button class="btn alt" id="planTrial" data-i18n="btn_start_trial">ابدأ التجربة</button>
+      </div>
+      <div class="plan feat">
+        <span class="tag" data-i18n="tag_popular">الأكثر اختياراً</span>
+        <h3 data-i18n="plan_basic_n">أساسي</h3>
+        <div class="price"><span data-bill-m>$19</span><span data-bill-a class="hidden">$15</span><small data-i18n="per_mo">/شهر</small></div>
+        <div class="per" data-i18n="plan_basic_per">لطبيب واحد</div>
+        <ul><li data-i18n="feat_all2">كل التخصصات والحالات</li><li data-i18n="feat_brand2">علامة العيادة الكاملة</li><li data-i18n="feat_unl">نشرات غير محدودة</li><li data-i18n="feat_lang">عربي وإنجليزي</li></ul>
+        <button class="btn sel" data-plan="basic" data-i18n="btn_subscribe">اشترك الآن</button>
+      </div>
+      <div class="plan">
+        <h3 data-i18n="plan_clinic_n">العيادات</h3>
+        <div class="price"><span data-bill-m>$39</span><span data-bill-a class="hidden">$32</span><small data-i18n="per_mo">/شهر</small></div>
+        <div class="per" data-i18n="plan_clinic_per">حتى 5 أطباء</div>
+        <ul><li data-i18n="feat_5">حتى 5 حسابات أطباء</li><li data-i18n="feat_pri">دعم بأولوية</li><li data-i18n="feat_lib">مكتبة حالات موسّعة</li><li data-i18n="feat_all3">كل مزايا الأساسي</li></ul>
+        <button class="btn alt" data-plan="clinic" data-i18n="btn_subscribe">اشترك الآن</button>
+      </div>
+    </div>
+    <p class="gate-foot" data-i18n="demo_note2">نسخة عرض تجريبية — أزرار الاشتراك لا تُحصّل مالاً فعلياً في هذه النسخة.</p>
+  </div>
+</div>
+
+<!-- ===== التطبيق ===== -->
+<div id="appScreen" class="screen hidden">
+<div class="layout">
+  <aside class="panel">
+    <div class="topbar">
+      <div class="brand">
+        <div class="dot">ن</div>
+        <div>
+          <h1 data-i18n="app_title">مولّد نشرات المرضى</h1>
+          <p data-i18n="app_sub">نشرات تثقيفية أنيقة بثوانٍ</p>
+        </div>
+      </div>
+      <button class="lang-btn" id="langBtn">English</button>
+    </div>
+
+    <div class="acct" id="acctChip">
+      <div class="em" id="acctEmail"></div>
+      <span class="pl" id="acctPlan"></span>
+      <div class="row">
+        <button id="manageBtn" data-i18n="manage">إدارة الاشتراك</button>
+        <button id="logoutBtn" data-i18n="btn_logout">خروج</button>
+      </div>
+    </div>
+    <div class="trial-banner hidden" id="trialBanner"></div>
+
+    <div class="group">
+      <div class="label"><span class="num">1</span><span data-i18n="g1">بيانات العيادة</span></div>
+      <div class="logo-row">
+        <div class="logo-prev" id="logoPrev"><span>＋</span></div>
+        <label class="file-btn"><span class="b" data-i18n="logo_btn">رفع شعار العيادة</span>
+          <input type="file" id="logoInput" accept="image/*"></label>
+      </div>
+      <label class="fld"><span data-i18n="f_clinic">اسم العيادة / المركز</span>
+        <input id="clinicName" data-i18n-ph="ph_clinic"></label>
+      <label class="fld"><span data-i18n="f_doctor">اسم الطبيب</span>
+        <input id="doctorName" data-i18n-ph="ph_doctor"></label>
+      <label class="fld"><span data-i18n="f_country">الدولة</span>
+        <select id="dialSelect"></select></label>
+      <label class="fld"><span data-i18n="f_phone">رقم الهاتف / واتساب</span>
+        <input id="phoneNum" data-i18n-ph="ph_phone"></label>
+    </div>
+
+    <div class="group">
+      <div class="label"><span class="num">2</span><span data-i18n="g2">اختيار الحالة</span></div>
+      <label class="fld"><span data-i18n="f_condition">الحالة الطبية</span>
+        <select id="conditionSelect"></select></label>
+      <label class="fld"><span data-i18n="f_title">عنوان النشرة</span>
+        <input id="titleField" data-i18n-ph="ph_title"></label>
+    </div>
+
+    <div class="group">
+      <div class="label"><span class="num">3</span><span data-i18n="g3">المحتوى (قابل للتعديل)</span></div>
+      <p class="hint" data-i18n="hint_content">عدّل النص بحرية. في القوائم: كل سطر = نقطة.</p>
+      <label class="fld"><span data-i18n="f_intro">نبذة عن الحالة</span><textarea id="introField"></textarea></label>
+      <label class="fld"><span data-i18n="f_care">العناية المنزلية</span><textarea id="careField"></textarea></label>
+      <label class="fld"><span data-i18n="f_danger">علامات الخطر — راجع الطبيب فوراً</span><textarea id="dangerField"></textarea></label>
+      <label class="fld"><span data-i18n="f_follow">المتابعة</span><textarea id="followField"></textarea></label>
+    </div>
+
+    <div class="group">
+      <div class="label"><span class="num">4</span><span data-i18n="g4">بيانات المريض (اختياري)</span></div>
+      <label class="fld"><span data-i18n="f_patient">اسم المريض</span>
+        <input id="patientName" data-i18n-ph="ph_patient"></label>
+    </div>
+
+    <div class="actions">
+      <button class="btn primary" id="printBtn" data-i18n="btn_print">🖨️ طباعة / حفظ PDF</button>
+      <button class="btn ghost" id="copyBtn" data-i18n="btn_copy">💬 نسخ النص للواتساب</button>
+      <button class="btn add" id="addBtn" data-i18n="btn_add">＋ حفظ التعديلات كحالة جديدة</button>
+    </div>
+  </aside>
+
+  <main class="stage">
+    <div class="sheet-wrap">
+      <div class="sheet-meta">
+        <span data-i18n="preview_meta">معاينة مباشرة — هكذا ستظهر النشرة عند الطباعة</span>
+        <span id="dateMeta"></span>
+      </div>
+      <div class="sheet" id="sheet">
+        <div class="sheet-head">
+          <div class="clogo" id="sheetLogo"><span>ع</span></div>
+          <div class="cinfo"><h2 id="sheetClinic"></h2><p id="sheetDoctor"></p></div>
+        </div>
+        <div class="sheet-title">
+          <div class="kicker" id="sheetKicker">نشرة تثقيفية للمريض</div>
+          <h1 id="sheetTitle"></h1>
+        </div>
+        <div class="sec" id="secIntro"><h3><span class="ic">ℹ️</span><span id="hIntro"></span></h3><p id="outIntro"></p></div>
+        <div class="sec" id="secCare"><h3><span class="ic">🏠</span><span id="hCare"></span></h3><ul id="outCare"></ul></div>
+        <div class="sec danger" id="secDanger"><h3><span class="ic">⚠️</span><span id="hDanger"></span></h3><ul id="outDanger"></ul></div>
+        <div class="sec" id="secFollow"><h3><span class="ic">📅</span><span id="hFollow"></span></h3><p id="outFollow"></p></div>
+        <div class="sheet-foot"><span id="footPatient"></span><span id="footClinic"></span></div>
+        <div class="disclaimer" id="disclaimer"></div>
+      </div>
+    </div>
+  </main>
+</div>
+<nav class="mnav" id="mnav">
+  <button id="navEdit" class="on" data-i18n="nav_edit">✏️ تحرير</button>
+  <button id="navPreview" data-i18n="nav_preview">👁️ معاينة</button>
+</nav>
+</div><!-- /appScreen -->
+<div class="toast" id="toast"></div>
+
+<script>
+/* ========= ترجمة الواجهة ========= */
+const I18N = {
+  ar:{ app_title:'مولّد نشرات المرضى', app_sub:'نشرات تثقيفية أنيقة بثوانٍ',
+    g1:'بيانات العيادة', logo_btn:'رفع شعار العيادة',
+    f_clinic:'اسم العيادة / المركز', ph_clinic:'مثال: عيادة الشفاء للأطفال',
+    f_doctor:'اسم الطبيب', ph_doctor:'د. ...',
+    f_country:'الدولة', f_phone:'رقم الهاتف / واتساب', ph_phone:'رقم الهاتف',
+    g2:'اختيار الحالة', f_condition:'الحالة الطبية', f_title:'عنوان النشرة', ph_title:'عنوان النشرة',
+    g3:'المحتوى (قابل للتعديل)', hint_content:'عدّل النص بحرية. في القوائم: كل سطر = نقطة.',
+    f_intro:'نبذة عن الحالة', f_care:'العناية المنزلية', f_danger:'علامات الخطر — راجع الطبيب فوراً', f_follow:'المتابعة',
+    g4:'بيانات المريض (اختياري)', f_patient:'اسم المريض', ph_patient:'اختياري',
+    btn_print:'🖨️ طباعة / حفظ PDF', btn_copy:'💬 نسخ النص للواتساب', btn_add:'＋ حفظ التعديلات كحالة جديدة',
+    preview_meta:'معاينة مباشرة — هكذا ستظهر النشرة عند الطباعة',
+    kicker:'نشرة تثقيفية للمريض', h_intro:'ما هي الحالة؟', h_care:'العناية المنزلية',
+    h_danger:'راجع الطبيب فوراً عند ظهور:', h_follow:'المتابعة', foot_patient:'المريض: ',
+    disclaimer:'هذه النشرة لأغراض التثقيف الصحي العام ولا تُغني عن استشارة الطبيب. الجرعات والتعليمات الدوائية تكون حسب وصف الطبيب المعالج لكل حالة.',
+    def_clinic:'اسم العيادة', def_doctor:'اسم الطبيب · رقم التواصل', def_title:'عنوان النشرة',
+    t_copied:'تم نسخ النص — الصقه في واتساب', t_added:'أُضيفت الحالة للجلسة الحالية', t_title_first:'أدخل عنواناً أولاً',
+    wa_care:'العناية المنزلية:', wa_danger:'راجع الطبيب فوراً عند:', wa_follow:'المتابعة:',
+    auth_sub:'سجّل دخول عيادتك للوصول إلى لوحة النشرات', tab_login:'تسجيل الدخول', tab_signup:'حساب جديد',
+    f_email:'البريد الإلكتروني', f_password:'كلمة المرور', btn_login:'تسجيل الدخول', btn_signup:'إنشاء حساب', btn_logout:'خروج',
+    demo_note:'نسخة عرض تجريبية — لا يتم تحصيل مبالغ فعلية. تُحفظ البيانات على هذا الجهاز فقط.',
+    demo_note2:'نسخة عرض تجريبية — أزرار الاشتراك لا تُحصّل مالاً فعلياً في هذه النسخة.',
+    e_fields:'يرجى تعبئة جميع الحقول', e_email:'صيغة البريد غير صحيحة', e_pass:'كلمة المرور 6 أحرف على الأقل',
+    e_exists:'هذا البريد مسجّل مسبقاً', e_nouser:'بريد أو كلمة مرور غير صحيحة',
+    pricing_title:'اختر خطة عيادتك', pricing_sub:'ابدأ بتجربة مجانية 14 يوماً — بلا بطاقة. ألغِ في أي وقت.',
+    bill_monthly:'شهري', bill_annual:'سنوي (وفّر ~17%)', per_mo:'/شهر', tag_popular:'الأكثر اختياراً',
+    plan_trial_n:'تجربة مجانية', plan_trial_p:'14 يوماً', plan_trial_per:'وصول كامل لكل المزايا',
+    plan_basic_n:'أساسي', plan_basic_per:'لطبيب واحد', plan_clinic_n:'العيادات', plan_clinic_per:'حتى 5 أطباء',
+    feat_all:'كل التخصصات والحالات', feat_brand:'شعار العيادة على النشرات', feat_pdf:'طباعة PDF ونسخ واتساب',
+    feat_all2:'كل التخصصات والحالات', feat_brand2:'علامة العيادة الكاملة', feat_unl:'نشرات غير محدودة', feat_lang:'عربي وإنجليزي',
+    feat_5:'حتى 5 حسابات أطباء', feat_pri:'دعم بأولوية', feat_lib:'مكتبة حالات موسّعة', feat_all3:'كل مزايا الأساسي',
+    btn_start_trial:'ابدأ التجربة', btn_subscribe:'اشترك الآن', manage:'إدارة الاشتراك',
+    nav_edit:'✏️ تحرير', nav_preview:'👁️ معاينة',
+    plan_trial_b:'تجريبي', plan_basic_b:'أساسي', plan_clinic_b:'عيادات',
+    trial_left:'تجربة مجانية — باقٍ %d يوم', trial_exp:'انتهت التجربة — اشترك للمتابعة',
+    langName:'English', locale:'ar' },
+  en:{ app_title:'Patient Handout Generator', app_sub:'Polished education handouts in seconds',
+    g1:'Clinic details', logo_btn:'Upload clinic logo',
+    f_clinic:'Clinic / center name', ph_clinic:'e.g. Al-Shifa Children\'s Clinic',
+    f_doctor:'Doctor name', ph_doctor:'Dr. ...',
+    f_country:'Country', f_phone:'Phone / WhatsApp', ph_phone:'Phone number',
+    g2:'Select condition', f_condition:'Medical condition', f_title:'Handout title', ph_title:'Handout title',
+    g3:'Content (editable)', hint_content:'Edit freely. In lists: one line = one point.',
+    f_intro:'About the condition', f_care:'Home care', f_danger:'Warning signs — see a doctor immediately', f_follow:'Follow-up',
+    g4:'Patient details (optional)', f_patient:'Patient name', ph_patient:'optional',
+    btn_print:'🖨️ Print / Save PDF', btn_copy:'💬 Copy for WhatsApp', btn_add:'＋ Save edits as new condition',
+    preview_meta:'Live preview — this is how the handout will print',
+    kicker:'Patient education handout', h_intro:'What is it?', h_care:'Home care',
+    h_danger:'See a doctor immediately if:', h_follow:'Follow-up', foot_patient:'Patient: ',
+    disclaimer:'This handout is for general health education and does not replace your doctor\'s advice. Medication doses and instructions follow your treating physician\'s prescription for each case.',
+    def_clinic:'Clinic name', def_doctor:'Doctor name · contact', def_title:'Handout title',
+    t_copied:'Text copied — paste it into WhatsApp', t_added:'Condition added for this session', t_title_first:'Enter a title first',
+    wa_care:'Home care:', wa_danger:'See a doctor immediately if:', wa_follow:'Follow-up:',
+    auth_sub:'Sign in to your clinic to access the handout dashboard', tab_login:'Sign in', tab_signup:'New account',
+    f_email:'Email', f_password:'Password', btn_login:'Sign in', btn_signup:'Create account', btn_logout:'Sign out',
+    demo_note:'Demo build — no real charges. Data is stored on this device only.',
+    demo_note2:'Demo build — subscribe buttons do not charge real money in this version.',
+    e_fields:'Please fill in all fields', e_email:'Invalid email format', e_pass:'Password must be at least 6 characters',
+    e_exists:'This email is already registered', e_nouser:'Incorrect email or password',
+    pricing_title:'Choose your clinic plan', pricing_sub:'Start a 14-day free trial — no card. Cancel anytime.',
+    bill_monthly:'Monthly', bill_annual:'Annual (save ~17%)', per_mo:'/mo', tag_popular:'Most popular',
+    plan_trial_n:'Free trial', plan_trial_p:'14 days', plan_trial_per:'Full access to all features',
+    plan_basic_n:'Basic', plan_basic_per:'For a single doctor', plan_clinic_n:'Clinic', plan_clinic_per:'Up to 5 doctors',
+    feat_all:'All specialties & conditions', feat_brand:'Clinic logo on handouts', feat_pdf:'PDF print & WhatsApp copy',
+    feat_all2:'All specialties & conditions', feat_brand2:'Full clinic branding', feat_unl:'Unlimited handouts', feat_lang:'Arabic & English',
+    feat_5:'Up to 5 doctor accounts', feat_pri:'Priority support', feat_lib:'Expanded condition library', feat_all3:'Everything in Basic',
+    btn_start_trial:'Start trial', btn_subscribe:'Subscribe', manage:'Manage plan',
+    nav_edit:'✏️ Edit', nav_preview:'👁️ Preview',
+    plan_trial_b:'Trial', plan_basic_b:'Basic', plan_clinic_b:'Clinic',
+    trial_left:'Free trial — %d days left', trial_exp:'Trial ended — subscribe to continue',
+    langName:'عربي', locale:'en-GB' }
+};
+
+/* ========= مكتبة الحالات (عربي + إنجليزي) ========= */
+const LIBRARY = [
+  { ar:{title:"الحُمّى عند الأطفال",
+        intro:"الحُمّى هي ارتفاع حرارة الجسم فوق 38°م، وهي في الغالب علامة على أن جسم الطفل يقاوم عدوى فيروسية بسيطة. الأهم راحة الطفل ونشاطه أكثر من رقم الحرارة نفسه.",
+        care:["أعطِ الطفل سوائل كثيرة بكميات صغيرة ومتكررة.","ألبسه ملابس خفيفة ولا تُثقل تغطيته.","استخدم خافض الحرارة حسب الجرعة التي يحددها الطبيب وحسب وزن الطفل.","يمكن مسح الجسم بماء فاتر (وليس بارداً).","راقب نشاط الطفل وقدرته على الشرب."],
+        danger:["عمر الطفل أقل من 3 أشهر مع أي ارتفاع حرارة.","خمول شديد أو صعوبة في إيقاظه.","صعوبة في التنفس أو تغيّر لون الشفاه.","تشنّجات أو طفح جلدي لا يختفي بالضغط.","رفض الشرب أو علامات جفاف (قلة التبول، جفاف الفم)."],
+        follow:"إذا استمرت الحرارة أكثر من 3 أيام أو ساءت حالة الطفل، يرجى مراجعة العيادة."},
+    en:{title:"Fever in Children",
+        intro:"A fever is a body temperature above 38°C, usually a sign your child's body is fighting a mild viral infection. Your child's comfort and activity matter more than the exact number.",
+        care:["Offer plenty of fluids in small, frequent amounts.","Dress your child lightly; do not over-bundle.","Use a fever reducer only at the dose and weight your doctor advises.","You may sponge the body with lukewarm (not cold) water.","Watch your child's activity and ability to drink."],
+        danger:["Age under 3 months with any fever.","Extreme drowsiness or difficulty waking.","Difficulty breathing or bluish lips.","Seizures, or a rash that does not fade when pressed.","Refusing fluids or signs of dehydration (less urination, dry mouth)."],
+        follow:"If the fever lasts more than 3 days or your child worsens, please visit the clinic."} },
+
+  { ar:{title:"نزلات البرد والعدوى الفيروسية",
+        intro:"نزلة البرد عدوى فيروسية شائعة في الجهاز التنفسي العلوي، تزول عادة خلال 7 إلى 10 أيام. المضادات الحيوية لا تفيد في العدوى الفيروسية.",
+        care:["راحة كافية وسوائل دافئة بكثرة.","استخدام محلول ملحي للأنف لتخفيف الاحتقان.","رفع الرأس قليلاً أثناء النوم يساعد على التنفس.","تجنّب التدخين قرب الطفل.","غسل اليدين بانتظام لتقليل انتقال العدوى."],
+        danger:["صعوبة أو سرعة في التنفس.","حرارة عالية مستمرة أكثر من 3 أيام.","ألم شديد في الأذن أو الحلق.","رفض الأكل والشرب أو خمول واضح."],
+        follow:"المراجعة عند عدم التحسّن خلال أسبوع أو ظهور أي من علامات الخطر."},
+    en:{title:"Common Cold & Viral Infection",
+        intro:"A cold is a common viral infection of the upper airway that usually clears within 7–10 days. Antibiotics do not help viral infections.",
+        care:["Rest and plenty of warm fluids.","Use saline nasal drops to ease congestion.","Slightly raising the head during sleep helps breathing.","Avoid smoking around the child.","Wash hands often to reduce spread."],
+        danger:["Difficulty or rapid breathing.","High fever lasting more than 3 days.","Severe ear or throat pain.","Refusing food and drink, or marked lethargy."],
+        follow:"Visit if there is no improvement within a week or any warning sign appears."} },
+
+  { ar:{title:"الإسهال والجفاف",
+        intro:"الإسهال غالباً عدوى فيروسية تزول خلال أيام. الخطر الأساسي هو فقدان السوائل (الجفاف)، لذا فإن تعويض السوائل حجر الأساس في العلاج.",
+        care:["أعطِ محلول معالجة الجفاف الفموي (ORS) بعد كل إسهال.","استمر في الرضاعة الطبيعية أو الحليب المعتاد.","قدّم وجبات صغيرة متكررة عند رغبة الطفل في الأكل.","تجنّب العصائر السكرية والمشروبات الغازية.","اغسل اليدين جيداً قبل الطعام وبعد الحمام."],
+        danger:["علامات جفاف: قلة التبول، جفاف الفم، بكاء بلا دموع، غؤور العينين.","دم في البراز أو تقيؤ متكرر لا يتوقف.","خمول شديد أو حرارة عالية.","استمرار الإسهال أكثر من يومين دون تحسّن."],
+        follow:"راجع العيادة فوراً عند ظهور علامات الجفاف، وللمتابعة عند استمرار الأعراض."},
+    en:{title:"Diarrhea & Dehydration",
+        intro:"Diarrhea is usually a viral infection that clears within a few days. The main risk is fluid loss (dehydration), so replacing fluids is the cornerstone of care.",
+        care:["Give oral rehydration solution (ORS) after each loose stool.","Continue breastfeeding or the usual milk.","Offer small, frequent meals when your child wants to eat.","Avoid sugary juices and fizzy drinks.","Wash hands well before meals and after the toilet."],
+        danger:["Signs of dehydration: less urination, dry mouth, crying without tears, sunken eyes.","Blood in the stool or persistent vomiting.","Severe lethargy or high fever.","Diarrhea lasting more than two days without improvement."],
+        follow:"Come to the clinic immediately if dehydration appears, and for follow-up if symptoms persist."} },
+
+  { ar:{title:"التهاب الأذن الوسطى",
+        intro:"التهاب الأذن الوسطى شائع عند الأطفال، وغالباً يأتي بعد نزلة برد. قد يشعر الطفل بألم في الأذن وانزعاج وأحياناً حرارة.",
+        care:["أعطِ مسكّن الألم وخافض الحرارة حسب وصف الطبيب.","حافظ على دخول السوائل بانتظام.","تجنّب إدخال أي شيء داخل الأذن.","التزم بكامل مدة العلاج إذا وصف الطبيب مضاداً حيوياً."],
+        danger:["خروج إفرازات أو صديد من الأذن.","انتفاخ أو احمرار خلف الأذن.","حرارة عالية مستمرة أو خمول شديد.","عدم تحسّن الألم خلال 48 ساعة من بدء العلاج."],
+        follow:"المراجعة بعد انتهاء العلاج للتأكد من تعافي الأذن، أو فوراً عند علامات الخطر."},
+    en:{title:"Middle Ear Infection",
+        intro:"Middle ear infection is common in children and often follows a cold. Your child may have ear pain, irritability, and sometimes fever.",
+        care:["Give pain and fever relief as your doctor advises.","Keep fluids going regularly.","Do not insert anything into the ear.","Complete the full course if an antibiotic is prescribed."],
+        danger:["Discharge or pus from the ear.","Swelling or redness behind the ear.","Persistent high fever or severe lethargy.","No pain improvement within 48 hours of starting treatment."],
+        follow:"Return after treatment to confirm the ear has healed, or immediately if warning signs appear."} },
+
+  { ar:{title:"التهاب الحلق واللوزتين",
+        intro:"معظم حالات التهاب الحلق سببها فيروسي وتتحسّن خلال أيام. بعض الحالات بكتيرية وتحتاج علاجاً يحدده الطبيب بعد الفحص.",
+        care:["سوائل دافئة وراحة كافية.","الغرغرة بالماء والملح للأطفال الأكبر سناً.","أطعمة طرية وباردة قليلاً تخفّف الألم.","مسكّن الألم حسب وصف الطبيب.","إكمال العلاج كاملاً إذا وُصف مضاد حيوي."],
+        danger:["صعوبة في البلع أو فتح الفم أو التنفس.","سيلان اللعاب عند الأطفال الصغار.","حرارة عالية مستمرة.","طفح جلدي مصاحب."],
+        follow:"المراجعة عند عدم التحسّن خلال 3 أيام أو ظهور علامات الخطر."},
+    en:{title:"Sore Throat & Tonsillitis",
+        intro:"Most sore throats are viral and improve within a few days. Some are bacterial and need treatment your doctor decides after examination.",
+        care:["Warm fluids and adequate rest.","Gargling with salt water for older children.","Soft, slightly cool foods ease the pain.","Pain relief as your doctor advises.","Complete the full course if an antibiotic is prescribed."],
+        danger:["Difficulty swallowing, opening the mouth, or breathing.","Drooling in young children.","Persistent high fever.","An accompanying skin rash."],
+        follow:"Visit if there is no improvement within 3 days or warning signs appear."} },
+
+  { ar:{title:"الربو وصفير الصدر",
+        intro:"الربو حالة مزمنة تسبّب ضيق المجاري التنفسية مع كحة وصفير وضيق نفس. يمكن السيطرة عليه جيداً بالأدوية والالتزام بخطة العلاج.",
+        care:["استخدم البخاخات حسب الخطة التي وضعها الطبيب وفي مواعيدها.","تعلّم الطريقة الصحيحة لاستخدام البخاخ (مع الحجرة عند الأطفال).","ابتعد عن المهيّجات: الدخان، الغبار، روائح العطور القوية.","راقب الأعراض ودوّن مرات استخدام بخاخ الإسعاف."],
+        danger:["ضيق نفس شديد أو صعوبة في الكلام.","ازرقاق الشفاه أو الأظافر.","عدم استجابة لبخاخ الإسعاف.","سحب واضح في عضلات الصدر أثناء التنفس."],
+        follow:"مراجعة دورية لتقييم السيطرة على الربو وتعديل الخطة العلاجية."},
+    en:{title:"Asthma & Wheezing",
+        intro:"Asthma is a chronic condition that narrows the airways, causing cough, wheeze, and shortness of breath. It can be well controlled with medication and a clear action plan.",
+        care:["Use inhalers exactly as your doctor's plan directs and on schedule.","Learn the correct inhaler technique (with a spacer for children).","Avoid triggers: smoke, dust, strong fragrances.","Track symptoms and how often the reliever inhaler is used."],
+        danger:["Severe shortness of breath or difficulty speaking.","Bluish lips or nails.","No response to the reliever inhaler.","Visible pulling of the chest muscles when breathing."],
+        follow:"Regular reviews to assess asthma control and adjust the treatment plan."} },
+
+  { ar:{title:"الإكزيما (التهاب الجلد التأتبي)",
+        intro:"الإكزيما حالة جلدية مزمنة تسبّب جفافاً واحمراراً وحكة. تتحسّن بالترطيب المنتظم وتجنّب المهيّجات، وقد تأتي على شكل نوبات.",
+        care:["رطّب الجلد يومياً عدة مرات، خاصة بعد الاستحمام مباشرة.","استخدم ماء فاتراً واستحماماً قصيراً وصابوناً لطيفاً خالياً من العطور.","ألبس الطفل ملابس قطنية ناعمة.","قصّ الأظافر لتقليل أثر الحكة.","استخدم الكريمات العلاجية حسب وصف الطبيب في أوقات النوبات."],
+        danger:["إفرازات صفراء أو قشور عسلية (علامة عدوى).","احمرار وانتفاخ وألم متزايد.","حرارة مصاحبة للطفح.","حكة شديدة تمنع النوم."],
+        follow:"المراجعة عند تكرار النوبات أو ظهور علامات عدوى لضبط خطة العلاج."},
+    en:{title:"Eczema (Atopic Dermatitis)",
+        intro:"Eczema is a chronic skin condition causing dryness, redness, and itching. It improves with regular moisturizing and avoiding triggers, and may flare at times.",
+        care:["Moisturize several times daily, especially right after bathing.","Use lukewarm water, short baths, and gentle fragrance-free soap.","Dress your child in soft cotton clothing.","Trim nails to reduce damage from scratching.","Use treatment creams as your doctor advises during flares."],
+        danger:["Yellow discharge or honey-colored crusts (sign of infection).","Increasing redness, swelling, and pain.","Fever with the rash.","Severe itching that prevents sleep."],
+        follow:"Visit if flares recur or signs of infection appear, to adjust the treatment plan."} },
+
+  { ar:{title:"المغص عند الرُّضّع",
+        intro:"المغص بكاء مطوّل عند رضيع سليم وصحته جيدة، يكثر مساءً ويزول عادة مع بلوغه 3 إلى 4 أشهر. هو مرحلة مؤقتة وليس مرضاً خطيراً.",
+        care:["احمل الرضيع وهدهده بهدوء، وجرّب أصواتاً منتظمة خافتة.","تأكّد من التجشؤ بعد كل رضعة.","تحقّق من أن الحفاظ نظيف وأن الطفل ليس جائعاً أو متعباً.","خذ فترات راحة لنفسك واطلب المساعدة عند الحاجة — هذا مهم.","لا تعطِ أي دواء أو أعشاب دون استشارة الطبيب."],
+        danger:["حرارة أو تقيؤ أو إسهال أو دم في البراز.","ضعف الرضاعة أو نقص الوزن.","بكاء مختلف عن المعتاد أو خمول.","انتفاخ شديد في البطن."],
+        follow:"المراجعة عند تغيّر نمط البكاء أو ظهور أي عرض مرضي مصاحب."},
+    en:{title:"Infant Colic",
+        intro:"Colic is prolonged crying in a healthy, well baby, often more in the evening, that usually resolves by 3–4 months of age. It is a temporary phase, not a serious illness.",
+        care:["Hold and gently rock your baby; try soft, steady sounds.","Make sure to burp after each feed.","Check the diaper is clean and the baby is not hungry or tired.","Take breaks for yourself and ask for help when needed — this matters.","Do not give any medicine or herbs without consulting your doctor."],
+        danger:["Fever, vomiting, diarrhea, or blood in the stool.","Poor feeding or weight loss.","Crying that is different from usual, or lethargy.","Severe abdominal swelling."],
+        follow:"Visit if the crying pattern changes or any accompanying symptom appears."} }
+];
+
+/* ========= قائمة الدول (كل الدول) ========= */
+const COUNTRIES = [
+  ["OM","968","عُمان","Oman"],["SA","966","السعودية","Saudi Arabia"],["AE","971","الإمارات","United Arab Emirates"],
+  ["QA","974","قطر","Qatar"],["KW","965","الكويت","Kuwait"],["BH","973","البحرين","Bahrain"],["YE","967","اليمن","Yemen"],
+  ["IQ","964","العراق","Iraq"],["JO","962","الأردن","Jordan"],["LB","961","لبنان","Lebanon"],["SY","963","سوريا","Syria"],
+  ["PS","970","فلسطين","Palestine"],["EG","20","مصر","Egypt"],["SD","249","السودان","Sudan"],["LY","218","ليبيا","Libya"],
+  ["TN","216","تونس","Tunisia"],["DZ","213","الجزائر","Algeria"],["MA","212","المغرب","Morocco"],["MR","222","موريتانيا","Mauritania"],
+  ["SO","252","الصومال","Somalia"],["DJ","253","جيبوتي","Djibouti"],["KM","269","جزر القمر","Comoros"],
+  ["AF","93","أفغانستان","Afghanistan"],["AL","355","ألبانيا","Albania"],["AD","376","أندورا","Andorra"],["AO","244","أنغولا","Angola"],
+  ["AR","54","الأرجنتين","Argentina"],["AM","374","أرمينيا","Armenia"],["AU","61","أستراليا","Australia"],["AT","43","النمسا","Austria"],
+  ["AZ","994","أذربيجان","Azerbaijan"],["BD","880","بنغلاديش","Bangladesh"],["BY","375","بيلاروسيا","Belarus"],["BE","32","بلجيكا","Belgium"],
+  ["BJ","229","بنين","Benin"],["BT","975","بوتان","Bhutan"],["BO","591","بوليفيا","Bolivia"],["BA","387","البوسنة","Bosnia & Herzegovina"],
+  ["BW","267","بوتسوانا","Botswana"],["BR","55","البرازيل","Brazil"],["BN","673","بروناي","Brunei"],["BG","359","بلغاريا","Bulgaria"],
+  ["BF","226","بوركينا فاسو","Burkina Faso"],["BI","257","بوروندي","Burundi"],["KH","855","كمبوديا","Cambodia"],["CM","237","الكاميرون","Cameroon"],
+  ["CA","1","كندا","Canada"],["TD","235","تشاد","Chad"],["CL","56","تشيلي","Chile"],["CN","86","الصين","China"],["CO","57","كولومبيا","Colombia"],
+  ["CD","243","الكونغو الديمقراطية","DR Congo"],["CG","242","الكونغو","Congo"],["CR","506","كوستاريكا","Costa Rica"],["CI","225","ساحل العاج","Côte d'Ivoire"],
+  ["HR","385","كرواتيا","Croatia"],["CU","53","كوبا","Cuba"],["CY","357","قبرص","Cyprus"],["CZ","420","التشيك","Czechia"],["DK","45","الدنمارك","Denmark"],
+  ["DO","1","الدومينيكان","Dominican Republic"],["EC","593","الإكوادور","Ecuador"],["SV","503","السلفادور","El Salvador"],["ER","291","إريتريا","Eritrea"],
+  ["EE","372","إستونيا","Estonia"],["ET","251","إثيوبيا","Ethiopia"],["FI","358","فنلندا","Finland"],["FR","33","فرنسا","France"],["GA","241","الغابون","Gabon"],
+  ["GM","220","غامبيا","Gambia"],["GE","995","جورجيا","Georgia"],["DE","49","ألمانيا","Germany"],["GH","233","غانا","Ghana"],["GR","30","اليونان","Greece"],
+  ["GT","502","غواتيمالا","Guatemala"],["GN","224","غينيا","Guinea"],["HN","504","هندوراس","Honduras"],["HK","852","هونغ كونغ","Hong Kong"],
+  ["HU","36","المجر","Hungary"],["IS","354","آيسلندا","Iceland"],["IN","91","الهند","India"],["ID","62","إندونيسيا","Indonesia"],["IR","98","إيران","Iran"],
+  ["IE","353","أيرلندا","Ireland"],["IL","972","إسرائيل","Israel"],["IT","39","إيطاليا","Italy"],["JM","1","جامايكا","Jamaica"],["JP","81","اليابان","Japan"],
+  ["KZ","7","كازاخستان","Kazakhstan"],["KE","254","كينيا","Kenya"],["XK","383","كوسوفو","Kosovo"],["KG","996","قيرغيزستان","Kyrgyzstan"],
+  ["LA","856","لاوس","Laos"],["LV","371","لاتفيا","Latvia"],["LS","266","ليسوتو","Lesotho"],["LR","231","ليبيريا","Liberia"],["LI","423","ليختنشتاين","Liechtenstein"],
+  ["LT","370","ليتوانيا","Lithuania"],["LU","352","لوكسمبورغ","Luxembourg"],["MO","853","ماكاو","Macau"],["MG","261","مدغشقر","Madagascar"],
+  ["MW","265","مالاوي","Malawi"],["MY","60","ماليزيا","Malaysia"],["MV","960","المالديف","Maldives"],["ML","223","مالي","Mali"],["MT","356","مالطا","Malta"],
+  ["MU","230","موريشيوس","Mauritius"],["MX","52","المكسيك","Mexico"],["MD","373","مولدوفا","Moldova"],["MC","377","موناكو","Monaco"],["MN","976","منغوليا","Mongolia"],
+  ["ME","382","الجبل الأسود","Montenegro"],["MZ","258","موزمبيق","Mozambique"],["MM","95","ميانمار","Myanmar"],["NA","264","ناميبيا","Namibia"],["NP","977","نيبال","Nepal"],
+  ["NL","31","هولندا","Netherlands"],["NZ","64","نيوزيلندا","New Zealand"],["NI","505","نيكاراغوا","Nicaragua"],["NE","227","النيجر","Niger"],["NG","234","نيجيريا","Nigeria"],
+  ["KP","850","كوريا الشمالية","North Korea"],["MK","389","مقدونيا الشمالية","North Macedonia"],["NO","47","النرويج","Norway"],["PK","92","باكستان","Pakistan"],
+  ["PA","507","بنما","Panama"],["PG","675","بابوا غينيا الجديدة","Papua New Guinea"],["PY","595","باراغواي","Paraguay"],["PE","51","بيرو","Peru"],["PH","63","الفلبين","Philippines"],
+  ["PL","48","بولندا","Poland"],["PT","351","البرتغال","Portugal"],["RO","40","رومانيا","Romania"],["RU","7","روسيا","Russia"],["RW","250","رواندا","Rwanda"],
+  ["SN","221","السنغال","Senegal"],["RS","381","صربيا","Serbia"],["SL","232","سيراليون","Sierra Leone"],["SG","65","سنغافورة","Singapore"],["SK","421","سلوفاكيا","Slovakia"],
+  ["SI","386","سلوفينيا","Slovenia"],["ZA","27","جنوب أفريقيا","South Africa"],["KR","82","كوريا الجنوبية","South Korea"],["SS","211","جنوب السودان","South Sudan"],
+  ["ES","34","إسبانيا","Spain"],["LK","94","سريلانكا","Sri Lanka"],["SE","46","السويد","Sweden"],["CH","41","سويسرا","Switzerland"],["TW","886","تايوان","Taiwan"],
+  ["TJ","992","طاجيكستان","Tajikistan"],["TZ","255","تنزانيا","Tanzania"],["TH","66","تايلاند","Thailand"],["TG","228","توغو","Togo"],["TT","1","ترينيداد وتوباغو","Trinidad & Tobago"],
+  ["TR","90","تركيا","Turkey"],["TM","993","تركمانستان","Turkmenistan"],["UG","256","أوغندا","Uganda"],["UA","380","أوكرانيا","Ukraine"],["GB","44","المملكة المتحدة","United Kingdom"],
+  ["US","1","الولايات المتحدة","United States"],["UY","598","الأوروغواي","Uruguay"],["UZ","998","أوزبكستان","Uzbekistan"],["VE","58","فنزويلا","Venezuela"],["VN","84","فيتنام","Vietnam"],
+  ["ZM","260","زامبيا","Zambia"],["ZW","263","زيمبابوي","Zimbabwe"]
+];
+function isoToFlag(iso){return iso.replace(/./g,c=>String.fromCodePoint(0x1F1E6+c.charCodeAt(0)-65));}
+
+/* ========= حالة التطبيق ========= */
+const $ = id => document.getElementById(id);
+let lang = 'ar', currentIdx = 0, logoData = null;
+const els = {};
+['logoInput','logoPrev','clinicName','doctorName','dialSelect','phoneNum','conditionSelect','titleField',
+ 'introField','careField','dangerField','followField','patientName','printBtn','copyBtn','addBtn','langBtn']
+ .forEach(k=>els[k]=$(k));
+
+const store = {
+  get(k){try{return JSON.parse(localStorage.getItem(k));}catch(e){return null;}},
+  set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+};
+
+function fillDial(selDial){
+  const cur = selDial || els.dialSelect.value || '968';
+  els.dialSelect.innerHTML = COUNTRIES.map(c=>{
+    const name = lang==='ar'?c[2]:c[3];
+    return `<option value="${c[1]}">${isoToFlag(c[0])} ${name} (+${c[1]})</option>`;
+  }).join('');
+  els.dialSelect.value = cur;
+}
+function fillConditions(sel=0){
+  els.conditionSelect.innerHTML = LIBRARY.map((c,i)=>{
+    const d = c[lang]||c.ar||c.en; return `<option value="${i}">${d.title}</option>`;
+  }).join('');
+  els.conditionSelect.value = sel;
+}
+function loadCondition(i){
+  const c = LIBRARY[i]; if(!c) return;
+  const d = c[lang]||c.ar||c.en;
+  els.titleField.value=d.title; els.introField.value=d.intro;
+  els.careField.value=d.care.join('\n'); els.dangerField.value=d.danger.join('\n');
+  els.followField.value=d.follow; render();
+}
+
+function lines(t){return t.split('\n').map(s=>s.trim()).filter(Boolean);}
+function escapeHtml(s){return (s||'').replace(/[&<>]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[m]));}
+function fullPhone(){const n=els.phoneNum.value.trim();return n?('+'+els.dialSelect.value+' '+n):'';}
+
+function render(){
+  const T=I18N[lang];
+  const clinic=els.clinicName.value||T.def_clinic, doctor=els.doctorName.value, phone=fullPhone();
+  $('sheetClinic').textContent=clinic;
+  const dline=[escapeHtml(doctor), phone?`<span dir="ltr">${escapeHtml(phone)}</span>`:''].filter(Boolean).join(' · ');
+  $('sheetDoctor').innerHTML = dline || T.def_doctor;
+  $('sheetLogo').innerHTML = logoData?`<img src="${logoData}">`:`<span>${escapeHtml((clinic.trim()[0])||'ع')}</span>`;
+
+  $('sheetKicker').textContent=T.kicker;
+  $('sheetTitle').textContent=els.titleField.value||T.def_title;
+  $('hIntro').textContent=T.h_intro; $('hCare').textContent=T.h_care; $('hDanger').textContent=T.h_danger; $('hFollow').textContent=T.h_follow;
+  $('outIntro').textContent=els.introField.value; $('outFollow').textContent=els.followField.value;
+  const care=lines(els.careField.value), danger=lines(els.dangerField.value);
+  $('outCare').innerHTML=care.map(x=>`<li>${escapeHtml(x)}</li>`).join('');
+  $('outDanger').innerHTML=danger.map(x=>`<li>${escapeHtml(x)}</li>`).join('');
+  $('secIntro').style.display=els.introField.value.trim()?'':'none';
+  $('secCare').style.display=care.length?'':'none';
+  $('secDanger').style.display=danger.length?'':'none';
+  $('secFollow').style.display=els.followField.value.trim()?'':'none';
+  const pat=els.patientName.value.trim();
+  $('footPatient').textContent=pat?T.foot_patient+pat:''; $('footClinic').textContent=clinic;
+  $('disclaimer').textContent=T.disclaimer;
+  $('dateMeta').textContent=new Date().toLocaleDateString(T.locale,{year:'numeric',month:'long',day:'numeric'});
+
+  if(appInited) store.set('clinic',{clinic:els.clinicName.value,doctor:els.doctorName.value,dial:els.dialSelect.value,num:els.phoneNum.value,logo:logoData,lang});
+}
+
+function applyLang(l){
+  lang=l;
+  document.documentElement.lang = (l==='ar')?'ar':'en';
+  document.documentElement.dir  = (l==='ar')?'rtl':'ltr';
+  const T=I18N[l];
+  document.querySelectorAll('[data-i18n]').forEach(e=>{const k=e.getAttribute('data-i18n'); if(T[k]!=null)e.textContent=T[k];});
+  document.querySelectorAll('[data-i18n-ph]').forEach(e=>{const k=e.getAttribute('data-i18n-ph'); if(T[k]!=null)e.placeholder=T[k];});
+  document.querySelectorAll('.lang-btn').forEach(b=>b.textContent=T.langName);
+  if(typeof refreshAccountUI==='function') refreshAccountUI();
+  if(typeof applyBilling==='function') applyBilling();
+  fillDial(els.dialSelect.value);
+  fillConditions(currentIdx);
+  loadCondition(currentIdx);
+}
+
+function buildText(){
+  const T=I18N[lang], L=[];
+  L.push(`*${els.titleField.value||T.kicker}*`);
+  if(els.clinicName.value) L.push(els.clinicName.value);
+  L.push('');
+  if(els.introField.value){L.push('ℹ️ *'+T.h_intro+'*');L.push(els.introField.value);L.push('');}
+  const care=lines(els.careField.value);
+  if(care.length){L.push('🏠 *'+T.wa_care+'*');care.forEach(x=>L.push('• '+x));L.push('');}
+  const danger=lines(els.dangerField.value);
+  if(danger.length){L.push('⚠️ *'+T.wa_danger+'*');danger.forEach(x=>L.push('• '+x));L.push('');}
+  if(els.followField.value){L.push('📅 *'+T.wa_follow+'* '+els.followField.value);}
+  const ph=fullPhone(); if(ph){L.push('');L.push('📞 '+ph);}
+  return L.join('\n');
+}
+
+let toastT; function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2200);}
+
+/* أحداث */
+['clinicName','doctorName','phoneNum','titleField','introField','careField','dangerField','followField','patientName']
+  .forEach(k=>els[k].addEventListener('input',render));
+els.dialSelect.addEventListener('change',render);
+els.conditionSelect.addEventListener('change',e=>{currentIdx=+e.target.value;loadCondition(currentIdx);});
+els.langBtn.addEventListener('click',()=>applyLang(lang==='ar'?'en':'ar'));
+els.logoInput.addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{logoData=r.result;els.logoPrev.innerHTML=`<img src="${logoData}">`;render();};r.readAsDataURL(f);});
+els.printBtn.addEventListener('click',()=>window.print());
+els.copyBtn.addEventListener('click',async()=>{const txt=buildText();try{await navigator.clipboard.writeText(txt);toast(I18N[lang].t_copied);}catch(e){const ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();toast(I18N[lang].t_copied);}});
+els.addBtn.addEventListener('click',()=>{
+  const T=I18N[lang], title=els.titleField.value.trim(); if(!title){toast(T.t_title_first);return;}
+  const obj={title,intro:els.introField.value,care:lines(els.careField.value),danger:lines(els.dangerField.value),follow:els.followField.value};
+  LIBRARY.push({ar:obj,en:obj}); currentIdx=LIBRARY.length-1; fillConditions(currentIdx); toast(T.t_added);
+});
+
+/* ========= المصادقة والاشتراك (نسخة عرض على هذا الجهاز) =========
+   ملاحظة: هذا تخزين محلي للعرض فقط وليس آمناً. للإنتاج الفعلي
+   تُستبدل دوال Auth بخدمة Supabase، والدفع بـ Stripe/Paddle. */
+const TRIAL_DAYS = 14;
+const Auth = {
+  users(){ return store.get('phg_users') || {}; },
+  saveUsers(u){ store.set('phg_users', u); },
+  session(){ return store.get('phg_session'); },
+  setSession(e){ store.set('phg_session', e); },
+  current(){ const e=this.session(); if(!e) return null; const u=this.users()[e]; return u?Object.assign({email:e},u):null; },
+  signup(email,pass,clinic){
+    const T=I18N[lang]; email=(email||'').trim().toLowerCase();
+    if(!email||!pass) return {err:T.e_fields};
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return {err:T.e_email};
+    if(pass.length<6) return {err:T.e_pass};
+    const u=this.users(); if(u[email]) return {err:T.e_exists};
+    u[email]={pass, clinic:clinic||'', trialStart:Date.now(), plan:'trial', subscribed:false};
+    this.saveUsers(u); this.setSession(email); return {ok:true};
+  },
+  login(email,pass){
+    const T=I18N[lang]; email=(email||'').trim().toLowerCase();
+    if(!email||!pass) return {err:T.e_fields};
+    const u=this.users(); if(!u[email]||u[email].pass!==pass) return {err:T.e_nouser};
+    this.setSession(email); return {ok:true};
+  },
+  logout(){ store.set('phg_session', null); },
+  subscribe(plan){ const e=this.session(),u=this.users(); if(u[e]){u[e].subscribed=true;u[e].plan=plan;this.saveUsers(u);} },
+  trialDaysLeft(){ const c=this.current(); if(!c) return 0; const used=(Date.now()-c.trialStart)/86400000; return Math.max(0,Math.ceil(TRIAL_DAYS-used)); },
+  isActive(){ const c=this.current(); if(!c) return false; return c.subscribed || this.trialDaysLeft()>0; }
+};
+
+/* ----- شاشات ----- */
+function show(screen){ ['authScreen','pricingScreen','appScreen'].forEach(id=>$(id).classList.toggle('hidden', id!==screen)); }
+
+function refreshAccountUI(){
+  const c=Auth.current(); if(!c) return; const T=I18N[lang];
+  $('acctEmail').textContent=c.email;
+  const badge = c.subscribed ? (c.plan==='clinic'?T.plan_clinic_b:T.plan_basic_b) : T.plan_trial_b;
+  $('acctPlan').textContent=badge;
+  const tb=$('trialBanner');
+  if(c.subscribed){ tb.classList.add('hidden'); }
+  else {
+    const d=Auth.trialDaysLeft();
+    tb.classList.remove('hidden');
+    if(d>0){ tb.classList.remove('expired'); tb.textContent=T.trial_left.replace('%d',d); }
+    else { tb.classList.add('expired'); tb.textContent=T.trial_exp; }
+  }
+}
+
+/* ----- فوترة شهري/سنوي ----- */
+let annual=false;
+function applyBilling(){
+  const tg=$('billToggle'); if(!tg) return;
+  tg.classList.toggle('annual', annual);
+  document.querySelectorAll('[data-bill-m]').forEach(e=>e.classList.toggle('hidden', annual));
+  document.querySelectorAll('[data-bill-a]').forEach(e=>e.classList.toggle('hidden', !annual));
+}
+
+/* ----- توجيه ----- */
+function route(){
+  if(!Auth.session() || !Auth.current()){ show('authScreen'); return; }
+  if(!Auth.isActive()){ show('pricingScreen'); return; }
+  initApp(); refreshAccountUI(); render(); show('appScreen');
+  document.body.dataset.view = document.body.dataset.view || 'edit';
+}
+
+/* ========= إعداد التطبيق (يُشغّل مرة واحدة بعد الدخول) ========= */
+let appInited=false;
+function initApp(){
+  if(appInited) return; appInited=true;
+  const s=store.get('clinic');
+  if(s){els.clinicName.value=s.clinic||'';els.doctorName.value=s.doctor||'';if(s.logo){logoData=s.logo;els.logoPrev.innerHTML=`<img src="${logoData}">`;}}
+  if(!els.clinicName.value){ const c=Auth.current(); if(c&&c.clinic) els.clinicName.value=c.clinic; }
+  fillDial(s&&s.dial?s.dial:'968');
+  if(s&&s.num)els.phoneNum.value=s.num;
+}
+
+/* ========= أحداث الشاشات ========= */
+let authMode='login';
+function setAuthMode(m){
+  authMode=m; const T=I18N[lang];
+  $('tabLogin').classList.toggle('on',m==='login');
+  $('tabSignup').classList.toggle('on',m==='signup');
+  $('signupOnly').classList.toggle('hidden',m!=='signup');
+  $('auSubmit').textContent = m==='login'?T.btn_login:T.btn_signup;
+  $('auErr').textContent='';
+}
+$('tabLogin').addEventListener('click',()=>setAuthMode('login'));
+$('tabSignup').addEventListener('click',()=>setAuthMode('signup'));
+$('auSubmit').addEventListener('click',()=>{
+  const email=$('auEmail').value, pass=$('auPass').value;
+  const r = authMode==='login' ? Auth.login(email,pass) : Auth.signup(email,pass,$('auClinic').value);
+  if(r.err){ $('auErr').textContent=r.err; return; }
+  $('auPass').value=''; route();
+});
+['auEmail','auPass','auClinic'].forEach(id=>$(id).addEventListener('keydown',e=>{if(e.key==='Enter')$('auSubmit').click();}));
+
+$('billToggle').querySelector('.sw').addEventListener('click',()=>{annual=!annual;applyBilling();});
+$('planTrial').addEventListener('click',()=>{ route(); });
+document.querySelectorAll('[data-plan]').forEach(b=>b.addEventListener('click',()=>{
+  Auth.subscribe(b.getAttribute('data-plan')); refreshAccountUI(); route();
+}));
+$('manageBtn').addEventListener('click',()=>show('pricingScreen'));
+$('trialBanner').addEventListener('click',()=>show('pricingScreen'));
+$('logoutBtn').addEventListener('click',()=>{ Auth.logout(); show('authScreen'); });
+['langBtnAuth','langBtnPrice'].forEach(id=>$(id).addEventListener('click',()=>applyLang(lang==='ar'?'en':'ar')));
+
+/* تنقّل الهاتف */
+$('navEdit').addEventListener('click',()=>{document.body.dataset.view='edit';$('navEdit').classList.add('on');$('navPreview').classList.remove('on');});
+$('navPreview').addEventListener('click',()=>{document.body.dataset.view='preview';$('navPreview').classList.add('on');$('navEdit').classList.remove('on');render();});
+
+/* ========= الإقلاع ========= */
+(function boot(){
+  const s=store.get('clinic');
+  applyLang(s&&s.lang?s.lang:'ar');
+  setAuthMode('login');
+  applyBilling();
+  route();
+})();
+</script>
+</body>
+</html>
