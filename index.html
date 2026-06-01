@@ -200,14 +200,18 @@
   }
 
   @media print{
-    .mnav{display:none !important;}
     @page{size:A4;margin:14mm;}
-    body{background:#fff;background-image:none;}
-    .layout{display:block;}
-    .panel,.sheet-meta{display:none !important;}
-    .stage{padding:0;max-height:none;overflow:visible;display:block;}
-    .sheet-wrap{max-width:none;}
-    .sheet{box-shadow:none;border:none;border-radius:0;}
+    /* أخفِ كل شيء، ثم أظهر النشرة فقط */
+    body{background:#fff !important;background-image:none !important;}
+    .mnav,.panel,.sheet-meta,#authScreen,#pricingScreen,.toast{display:none !important;}
+    /* تجاوز قواعد عرض الهاتف حتى لا تُخفى النشرة عند الطباعة */
+    body[data-view="edit"] .stage,
+    body[data-view="preview"] .stage{display:block !important;}
+    #appScreen{display:block !important;}
+    .layout{display:block !important;}
+    .stage{padding:0 !important;max-height:none !important;overflow:visible !important;display:block !important;}
+    .sheet-wrap{max-width:none !important;width:100% !important;}
+    .sheet{box-shadow:none !important;border:none !important;border-radius:0 !important;}
     .sec.danger,.sheet-head{-webkit-print-color-adjust:exact;print-color-adjust:exact;}
   }
 </style>
@@ -539,7 +543,40 @@ const LIBRARY = [
         intro:"Colic is prolonged crying in a healthy, well baby, often more in the evening, that usually resolves by 3–4 months of age. It is a temporary phase, not a serious illness.",
         care:["Hold and gently rock your baby; try soft, steady sounds.","Make sure to burp after each feed.","Check the diaper is clean and the baby is not hungry or tired.","Take breaks for yourself and ask for help when needed — this matters.","Do not give any medicine or herbs without consulting your doctor."],
         danger:["Fever, vomiting, diarrhea, or blood in the stool.","Poor feeding or weight loss.","Crying that is different from usual, or lethargy.","Severe abdominal swelling."],
-        follow:"Visit if the crying pattern changes or any accompanying symptom appears."} }
+        follow:"Visit if the crying pattern changes or any accompanying symptom appears."} },
+
+  { ar:{title:"الإمساك عند الأطفال",
+        intro:"الإمساك شائع جداً عند الأطفال ويعني تصلّب البراز أو قلّة مرّاته مع صعوبة وألم عند التبرّز. غالباً يتحسّن بتعديل الغذاء والسوائل وتكوين عادة منتظمة للحمّام، وقد يتطلّب صبراً لأسابيع.",
+        care:["زِد السوائل، خاصة الماء، على مدار اليوم.","أكثِر من الألياف: الخضار والفواكه (مثل الخوخ والكمثرى والبرقوق) والحبوب الكاملة.","شجّع الطفل على الجلوس على المرحاض بعد الوجبات 5–10 دقائق بانتظام دون ضغط أو عقاب.","الحركة والنشاط البدني اليومي يساعدان الأمعاء.","لا تستخدم الملينات أو التحاميل إلا بوصف الطبيب وبالجرعة التي يحددها."],
+        danger:["إمساك شديد عند رضيع أقل من شهرين، أو لم يتبرّز حديث الولادة في أول يومين.","دم في البراز أو شقوق شرجية مؤلمة.","انتفاخ وألم شديد في البطن أو تقيؤ.","فقدان الوزن أو ضعف النمو.","تبرّز لا إرادي (تلطيخ) بعد فترة من الإمساك."],
+        follow:"المراجعة إذا لم يتحسّن خلال أسبوعين من تعديل الغذاء، أو فوراً عند علامات الخطر."},
+    en:{title:"Constipation in Children",
+        intro:"Constipation is very common in children and means hard or infrequent stools with straining and pain. It usually improves with changes to diet, fluids, and a regular toilet routine, and may need patience over several weeks.",
+        care:["Increase fluids, especially water, throughout the day.","Add fiber: vegetables, fruit (such as prunes, pears, plums), and whole grains.","Encourage sitting on the toilet for 5–10 minutes after meals, regularly and without pressure or punishment.","Daily movement and physical activity help the bowels.","Do not use laxatives or suppositories except as prescribed by your doctor and at the dose advised."],
+        danger:["Severe constipation in an infant under 2 months, or a newborn who did not pass stool in the first 2 days.","Blood in the stool or painful anal fissures.","Severe abdominal swelling and pain, or vomiting.","Weight loss or poor growth.","Involuntary soiling after a period of constipation."],
+        follow:"Visit if there is no improvement within two weeks of dietary changes, or immediately if warning signs appear."} },
+
+  { ar:{title:"الغازات وتأخّر البراز عند الرُّضّع",
+        intro:"الغازات وتأخّر البراز شائعان عند الرُّضّع لأن جهازهم الهضمي ما زال ينضج. كثير من الرُّضّع يتلوّون ويتحمّرون وجوههم عند التبرّز، وهذا طبيعي ما دام البراز ليّناً والطفل يأكل وينمو جيداً.",
+        care:["دلّك بطن الرضيع بلطف بحركة دائرية باتجاه عقارب الساعة.","حرّك ساقيه بلطف كأنه يركب دراجة لإخراج الغازات.","تأكّد من التجشؤ جيداً بعد كل رضعة.","ضع الرضيع على بطنه تحت إشرافك (Tummy time) وهو مستيقظ.","تأكّد من وضعية الرضاعة الصحيحة لتقليل ابتلاع الهواء.","لا تعطِ أعشاباً أو أدوية للغازات دون استشارة الطبيب."],
+        danger:["تقيؤ أخضر أو متكرر بقوة.","بطن منتفخ وقاسٍ مع بكاء شديد متواصل.","دم في البراز أو براز أسود.","لم يتبرّز حديث الولادة خلال أول يومين، أو توقّف مفاجئ عن التبرّز مع انتفاخ.","ضعف الرضاعة أو نقص الوزن أو خمول."],
+        follow:"المراجعة عند ظهور أي علامة خطر أو إذا كان البراز صلباً أو القلق مستمراً."},
+    en:{title:"Gas & Delayed Stool in Infants",
+        intro:"Gas and infrequent stooling are common in infants because their digestive system is still maturing. Many babies grunt and turn red when passing stool, which is normal as long as the stool is soft and the baby is feeding and growing well.",
+        care:["Gently massage the baby's tummy in a clockwise circular motion.","Gently move the legs in a cycling motion to release gas.","Burp well after each feed.","Give supervised tummy time while the baby is awake.","Ensure a correct feeding position to reduce swallowed air.","Do not give herbs or gas medicines without consulting your doctor."],
+        danger:["Green or forceful repeated vomiting.","A swollen, hard tummy with intense, continuous crying.","Blood in the stool or black stool.","A newborn who did not pass stool in the first 2 days, or a sudden stop in stooling with swelling.","Poor feeding, weight loss, or lethargy."],
+        follow:"Visit if any warning sign appears, or if the stool is hard or the distress continues."} },
+
+  { ar:{title:"التبوّل اللاإرادي الليلي عند الأطفال",
+        intro:"التبوّل اللاإرادي الليلي (التبليل أثناء النوم) شائع وجزء من النمو الطبيعي عند كثير من الأطفال، وغالباً يزول مع الوقت. الطفل لا يفعله عمداً، لذا فإن الدعم والتشجيع أهم بكثير من اللوم أو العقاب.",
+        care:["طمئن الطفل أن الأمر شائع وليس ذنبه، وتجنّب تماماً اللوم أو السخرية.","قلّل السوائل قبل النوم بساعة إلى ساعتين، وشجّع شربها نهاراً.","احرص على دخول الحمّام مباشرة قبل النوم.","استخدم واقي فراش، وأشرك الطفل بهدوء في ترتيب سريره دون عقاب.","امدح الليالي الجافة وكافئ الجهد لا النتيجة فقط.","تجنّب المشروبات المنبّهة (الكولا، الشوكولاتة) مساءً."],
+        danger:["بدء التبليل فجأة بعد فترة طويلة من الجفاف.","ألم أو حرقة عند التبوّل أو تبوّل متكرر نهاراً.","عطش شديد غير معتاد أو فقدان وزن.","تبليل نهاري مع ليلي بعد عمر 5 سنوات.","شخير شديد أو انقطاع نفس أثناء النوم."],
+        follow:"المراجعة إذا استمر بعد عمر 5–6 سنوات وأثّر على الطفل، أو فوراً عند أي علامة خطر، لوضع خطة مناسبة."},
+    en:{title:"Nighttime Bedwetting in Children",
+        intro:"Nighttime bedwetting is common and part of normal development in many children, usually resolving with time. The child does not do it on purpose, so support and encouragement matter far more than blame or punishment.",
+        care:["Reassure your child it is common and not their fault; completely avoid blame or teasing.","Reduce fluids 1–2 hours before bed and encourage drinking during the day.","Make sure they use the toilet right before sleep.","Use a mattress protector, and calmly involve the child in changing bedding without punishment.","Praise dry nights and reward effort, not just results.","Avoid stimulating drinks (cola, chocolate) in the evening."],
+        danger:["Bedwetting that starts suddenly after a long dry period.","Pain or burning when urinating, or frequent daytime urination.","Unusual excessive thirst or weight loss.","Daytime plus nighttime wetting after age 5.","Heavy snoring or pauses in breathing during sleep."],
+        follow:"Visit if it persists past age 5–6 and affects your child, or immediately if any warning sign appears, to set a suitable plan."} }
 ];
 
 /* ========= قائمة الدول (كل الدول) ========= */
